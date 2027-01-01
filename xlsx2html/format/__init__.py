@@ -27,7 +27,8 @@ def format_cell(cell, locale=None, f_cell=None):
         return format_hyperlink(formatted_value, cell.hyperlink)
 
     if isinstance(value, six.integer_types) or isinstance(value, float):
-        if cell_format.lower() != "general":
+        # Excel's text format is a one-significant-digit pattern in Babel.
+        if cell_format.lower() not in ("general", "@"):
             locale = locale or LC_NUMERIC
             formatted_value = format_decimal(value, cell_format, locale=locale)
 
