@@ -44,6 +44,21 @@ def test_default_output():
     assert result_html
 
 
+def test_numbers_in_text_format():
+    workbook = openpyxl.Workbook()
+    sheet = workbook.active
+    sheet.append([85043, -1234.56, 0, "00123"])
+    for cell in sheet[1]:
+        cell.number_format = "@"
+
+    stream = io.BytesIO()
+    workbook.save(stream)
+    stream.seek(0)
+    html = xlsx2html(stream, locale="en").getvalue()
+    for value in ("85043", "-1234.56", "0", "00123"):
+        assert f">{value}</td>" in html
+
+
 def test_hyperlink(temp_file):
     out_file = temp_file()
     xlsx2html(get_fixture("hyperlinks.xlsx"), out_file, locale="en", parse_formula=True)
